@@ -98,13 +98,25 @@ string roomDesc[NUM_ROOMS] = {
     // Game state
     int currentRoom = ENTRANCE; // Start in the Entrance Hall
     bool gameRunning = true;
+// adding pick up keys
+    bool hasKey = false;
+    bool hasBattery = false;
+
     
     // Game loop
     while (gameRunning) {
         // Display current room information
         cout << "\nYou are in the " << roomNames[currentRoom] << endl;
         cout << roomDesc[currentRoom] << endl;
-        
+    if (currentRoom == LIVING_ROOM && !hasKey) {
+        cout << "You see a key on the engine block table.\nTake?" << endl;
+    }
+        if (currentRoom == BASEMENT && !hasBattery) {
+        cout << "You see a battery sitting on a dusty shelf.\nTake?" << endl;
+    }
+    if (currentRoom == GARAGE) {
+        cout << "The RX7 is here. Maybe you can drive it...\nDrive?" << endl;
+    }
         // Show available exits
         cout << "Exits: ";
         bool hasExits = false;
@@ -148,9 +160,40 @@ string roomDesc[NUM_ROOMS] = {
                 currentRoom = connections[currentRoom][LEFT];
             } else {
                 cout << "You can't go that way." << endl;
+            } 
+        } else if (command == "take" || command == "t") {
+             if (currentRoom == LIVING_ROOM && !hasKey) {
+        hasKey = true;
+                cout << "You picked up the key!" << endl;
+        } else if (currentRoom == BASEMENT && !hasBattery) {
+        hasBattery = true;
+                cout << "You picked up the battery!" << endl;
+            } else {
+                cout << "There's nothing to take here." << endl;
             }
+        } else if (command == "inventory" || command == "i") {
+                cout << "Inventory: ";
+            if (!hasKey && !hasBattery) cout << "empty";
+            if (hasKey) cout << "key ";
+            if (hasBattery) cout << "battery ";
+                cout << endl;
+        } else if (command == "drive") {
+            if (currentRoom != GARAGE) {
+                cout << "There's no car here to drive." << endl;
+        } else if (hasKey && hasBattery) {
+                cout << "You put in the battery, turn the key, and the RX7 roars to life. You win!" << endl;
+            gameRunning = false;
+        } else if (hasKey) {
+                cout << "The car won't start. It needs a battery." << endl;
+        } else if (hasBattery) {
+                cout << "You have the battery, but you need a key." << endl;
+        } else {
+                cout << "You need a key and a battery first." << endl;
+        }   
+         
         } else if (command == "quit" || command == "q") {
             gameRunning = false;
+        
         } else {
             cout << "I don't understand that command." << endl;
         }
